@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLBB AURA-DRAFT PRO // MAC-EDITION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap');
+
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff00ff;
+            --neon-yellow: #f3e600;
+            --bg-dark: #020205;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e2e8f0;
+            font-family: 'Rajdhani', sans-serif;
+            background-image: 
+                radial-gradient(circle at 50% 50%, #0a0a1a 0%, #020205 100%),
+                linear-gradient(rgba(0, 243, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 50px 50px, 50px 50px;
+        }
+
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; text-transform: uppercase; }
+
+        /* GLASSMORPHISM STYLE */
+        .glass-panel {
+            background: rgba(10, 10, 20, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(0, 243, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .neon-glow-cyan { box-shadow: 0 0 20px rgba(0, 243, 255, 0.2); transition: 0.3s; }
+        .neon-glow-cyan:hover { box-shadow: 0 0 30px rgba(0, 243, 255, 0.5); border-color: var(--neon-cyan); }
+
+        .neon-text-cyan { text-shadow: 0 0 10px var(--neon-cyan); color: var(--neon-cyan); }
+        .neon-text-pink { text-shadow: 0 0 15px var(--neon-pink); color: var(--neon-pink); }
+
+        select, input {
+            background: rgba(0, 0, 0, 0.7) !important;
+            border: 1px solid #333 !important;
+            color: white !important;
+            outline: none;
+        }
+
+        select:focus, input:focus { border-color: var(--neon-pink) !important; box-shadow: 0 0 10px var(--neon-pink); }
+
+        .combat-btn {
+            background: linear-gradient(45deg, #111, #222);
+            border: 1px solid var(--neon-pink);
+            transition: 0.3s;
+        }
+
+        .combat-btn:hover { background: var(--neon-pink); color: black; box-shadow: 0 0 20px var(--neon-pink); }
+
+        /* CUSTOM SCROLLBAR */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #020205; }
+        ::-webkit-scrollbar-thumb { background: var(--neon-cyan); box-shadow: 0 0 10px var(--neon-cyan); }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-10">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="flex flex-col md:flex-row justify-between items-end gap-6 mb-12">
+            <div>
+                <h1 class="text-5xl md:text-7xl font-black neon-text-cyan italic">AURA-DRAFT</h1>
+                <p class="text-[10px] tracking-[0.6em] text-pink-500 font-bold ml-1 uppercase">Advanced Synergy Intelligence // Persistence V.3</p>
+            </div>
+            <button onclick="document.getElementById('creatorPanel').classList.toggle('hidden')" class="combat-btn px-6 py-2 text-xs font-black rounded-sm">
+                [+] NUEVA ESTRATEGIA
+            </button>
+        </header>
+
+        <section id="creatorPanel" class="hidden glass-panel p-8 rounded-xl mb-12 border-l-4 border-pink-500">
+            <h2 class="text-xl font-bold mb-6 neon-text-pink">Creador de Estrategias</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <input type="text" id="cName" placeholder="Nombre de la Comp (Ej: Italiana)" class="p-3 rounded">
+                <input type="text" id="cSubs" placeholder="Suplentes (Separados por coma)" class="p-3 rounded md:col-span-2">
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <input type="text" id="cJG" placeholder="JG Main" class="p-2 rounded text-sm">
+                <input type="text" id="cMID" placeholder="MID Main" class="p-2 rounded text-sm">
+                <input type="text" id="cEXP" placeholder="EXP Main" class="p-2 rounded text-sm">
+                <input type="text" id="cROAM" placeholder="ROAM Main" class="p-2 rounded text-sm">
+                <input type="text" id="cADC" placeholder="ADC Main" class="p-2 rounded text-sm">
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button onclick="saveCustomComp()" class="bg-cyan-500 text-black font-black px-10 py-2 hover:bg-white transition-all">INYECTAR DATA</button>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-5 mb-16" id="picksUI"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-10">
+            <div class="lg:col-span-1">
+                <h2 class="text-sm font-black mb-6 text-gray-500 border-b border-gray-900 pb-2 uppercase tracking-widest">Recomendación_IA</h2>
+                <div id="roleHints" class="space-y-4"></div>
+            </div>
+
+            <div class="lg:col-span-3">
+                <div class="flex justify-between items-baseline mb-8">
+                    <h2 class="text-3xl font-bold">MATCHES_DETECTED [<span id="mCount" class="neon-text-cyan">0</span>]</h2>
+                    <button onclick="clearStorage()" class="text-[9px] text-red-500 opacity-50 hover:opacity-100">WIPE_LOCAL_STORAGE</button>
+                </div>
+                <div id="compGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // BASE DE DATOS INICIAL (Tu última actualización)
+        const rawData = [{"ID_Composicion": "Italiana", "JG": "Julian", "MID": "Odette", "EXP": "Ruby", "ROAM": "Carmilla", "ADC": "Ixia", "S": "Saber, Gusion, Aurora, Yve, Valentina, Sora, Terizla, Yu Zhong, Minotauro, Tigreal, Claude, Karrie, Granger"}, {"ID_Composicion": "Duo T\u00f3xico", "JG": "Barats", "MID": "Kagura", "EXP": "Hilda", "ROAM": "Angela", "ADC": "Lesley", "S": "Fredrinn, Akai, Floryn, Lunox, Lylia, Masha, Grock, Rafaela, Beatrix, Irithel"}, {"ID_Composicion": "Medusa", "JG": "Fredrinn", "MID": "Pharsa", "EXP": "Arlott", "ROAM": "Atlas", "ADC": "Wanwan", "S": "Akai, Baxia, Yve, Lylia, Valentina, Minsitthar, Terizla, Tigreal, Minotauro, Claude, Karrie"}, {"ID_Composicion": "Instakill", "JG": "Saber", "MID": "Kagura", "EXP": "Kaja", "ROAM": "Franco", "ADC": "Lesley", "S": "Aamon, Helcurt, Kadita, Lunox, Gusion, Chou, Benedetta, Minsitthar, Ruby, Hylos, Brody, Beatrix"}, {"ID_Composicion": "Awante", "JG": "Uranus", "MID": "Pharsa", "EXP": "Phoveus", "ROAM": "Gloo", "ADC": "Brody", "S": "Fredrinn, Baxia, Lucas, Yve, Zhuxin, Zhetian, Thamuz, Hylos, Belerick, Beatrix, Harith"}, {"ID_Composicion": "Pachuque\u00f1a", "JG": "Suyou", "MID": "Lunox", "EXP": "Ruby", "ROAM": "Chip", "ADC": "Harith", "S": "Nolan, Roger, Aurora, Vexana, Joy, Arlott, Lapu, Minsitthar, Mathilda, Tigreal, Natan"}, {"ID_Composicion": "La vieja confiable", "JG": "Fredrinn", "MID": "Faramis", "EXP": "Ruby", "ROAM": "Estes", "ADC": "Brody", "S": "Barats, Alice, Belerick, Lunox, Vexana, Nana, Tigreal, Minsitthar, Diggie, Floryn, Karrie, Claude"}, {"ID_Composicion": "Viejos Sabrosos", "JG": "Lukas", "MID": "Zhetian", "EXP": "Terizla", "ROAM": "Grock", "ADC": "Ixia", "S": "Martis, Guinevere, Aurora, Pharsa, Valentina, Sora, Yu Zhong, Atlas, Tigreal, Hanabi, Melissa"}, {"ID_Composicion": "Toluque\u00f1a", "JG": "Guinevere", "MID": "Yve", "EXP": "Ruby", "ROAM": "Atlas", "ADC": "Ixia", "S": "Alpha, Xborg, Kagura, Aurora, Kadita, Phoveus, Terizla, Tigreal, Minotauro, Beatrix, Clint"}, {"ID_Composicion": "vuelo sin retorno", "JG": "Guinevere", "MID": "Pharsa", "EXP": "Arlott", "ROAM": "Minotauro", "ADC": "Beatrix", "S": "Alpha, Fredrinn, Yve, Cecilion, Odette, Phoveus, Minsitthar, Kalea, Tigreal, Ixia, Claude"}, {"ID_Composicion": "Hacedor de viudas", "JG": "Suyou", "MID": "Valentina", "EXP": "Phoveus", "ROAM": "Gloo", "ADC": "Moskov", "S": "Nolan, Ling, Faramis, Vexana, Zhuxin, Terizla, Edith, Minotauro, Tigreal, Natan, Karrie"}, {"ID_Composicion": "El Muro Anti-Dashes", "JG": "Leomord", "MID": "Lylia", "EXP": "Lapu", "ROAM": "Gloo", "ADC": "Claude", "S": "Lucas, Martis, Vexana, Zhuxin, Kagura, Terizla, Yu Zhong, Minotauro, Hylos, Natan, Karrie"}, {"ID_Composicion": "HUNTR/X", "JG": "Xborg", "MID": "Valir", "EXP": "Minsitthar", "ROAM": "Diggie", "ADC": "Karrie", "S": "Akai, Barats, Aurora, Vexana, Joy, Phoveus, Tigreal, Franco, Grock, Lesley, Claude"}, {"ID_Composicion": "Piedroso", "JG": "Fredrinn", "MID": "Lunox", "EXP": "Esmeralda", "ROAM": "Atlas", "ADC": "Melissa", "S": "Barats, Leomord, Lylia, Pharsa, Yve, Uranus, Grock, Tigreal, Minotauro, Natan, Claude"}, {"ID_Composicion": "Sefiloso", "JG": "Freya", "MID": "Zhuxin", "EXP": "Phoveus", "ROAM": "Diggie", "ADC": "Ixia", "S": "Thamuz, Alpha, Kagura, Vexana, Aurora, Arlott, Ruby, Kalea, Gatotcaka, Beatrix, Granger"}, {"ID_Composicion": "Ralentizaci\u00f3n", "JG": "Fredrinn", "MID": "Valir", "EXP": "Sora", "ROAM": "Belerick", "ADC": "Irithel", "S": "Alpha, Bane, Lucas, Lylia, Zhask, Luo Yi, Terizla, Arlott, Yve, Hylos, Gloo, Karrie, Beatrix"}];
+
+        const heroes = ["Aamon", "Akai", "Alice", "Alpha", "Angela", "Arlott", "Atlas", "Aurora", "Bane", "Barats", "Baxia", "Beatrix", "Belerick", "Benedetta", "Brody", "Carmilla", "Cecilion", "Chip", "Chou", "Claude", "Clint", "Diggie", "Edith", "Esmeralda", "Estes", "Faramis", "Floryn", "Franco", "Fredrinn", "Freya", "Gatotcaka", "Gloo", "Granger", "Grock", "Guinevere", "Gusion", "Hanabi", "Harith", "Helcurt", "Hilda", "Hylos", "Irithel", "Ixia", "Joy", "Julian", "Kadita", "Kagura", "Kaja", "Kalea", "Karrie", "Lapu", "Lesley", "Ling", "Lucas", "Lunox", "Luo Yi", "Lylia", "Martis", "Masha", "Mathilda", "Melissa", "Minotauro", "Minsitthar", "Moskov", "Nana", "Natan", "Nolan", "Odette", "Pharsa", "Phoveus", "Rafaela", "Roger", "Ruby", "Saber", "Sora", "Suyou", "Terizla", "Thamuz", "Tigreal", "Uranus", "Valentina", "Valir", "Vexana", "Wanwan", "Xborg", "Yu Zhong", "Yve", "Zhask", "Zhuxin"];
+
+        let comps = [];
+
+        function init() {
+            const saved = localStorage.getItem('aura_comps');
+            if (saved) {
+                comps = JSON.parse(saved);
+            } else {
+                comps = rawData.map(c => ({
+                    ...c, 
+                    Pool: `${c.ID_Composicion}, ${c.JG}, ${c.MID}, ${c.EXP}, ${c.ROAM}, ${c.ADC}, ${c.S}`.toLowerCase()
+                }));
+                localStorage.setItem('aura_comps', JSON.stringify(comps));
+            }
+            renderPicks();
+            update();
+        }
+
+        function renderPicks() {
+            const ui = document.getElementById('picksUI');
+            for (let i = 1; i <= 5; i++) {
+                ui.innerHTML += `
+                    <div class="glass-panel p-4 rounded-xl neon-glow-cyan">
+                        <label class="block text-[9px] font-black text-cyan-400 mb-1 uppercase tracking-tighter">Slot_0${i} // Input</label>
+                        <select id="p${i}" onchange="update()" class="w-full text-xs py-1">
+                            <option value="">-- SELECT --</option>
+                            ${heroes.sort().map(h => `<option value="${h}">${h}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            }
+        }
+
+        function update() {
+            const selected = [];
+            for (let i = 1; i <= 5; i++) {
+                const val = document.getElementById(`p${i}`).value.toLowerCase();
+                if (val) selected.push(val);
+            }
+
+            const filtered = comps.filter(c => selected.every(s => c.Pool.includes(s)));
+
+            // GRID
+            const grid = document.getElementById('compGrid');
+            document.getElementById('mCount').innerText = filtered.length;
+            grid.innerHTML = filtered.map(c => `
+                <div class="glass-panel p-5 rounded-lg border-b-2 border-cyan-500 relative overflow-hidden group hover:scale-[1.02] transition-all">
+                    <h3 class="neon-text-pink text-lg mb-4 font-black">${c.ID_Composicion}</h3>
+                    <div class="space-y-1 text-[10px] uppercase font-bold text-gray-400">
+                        <p><span class="text-cyan-400">JG:</span> ${c.JG}</p>
+                        <p><span class="text-cyan-400">MID:</span> ${c.MID}</p>
+                        <p><span class="text-cyan-400">EXP:</span> ${c.EXP}</p>
+                        <p><span class="text-cyan-400">ROAM:</span> ${c.ROAM}</p>
+                        <p><span class="text-cyan-400">ADC:</span> ${c.ADC}</p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-white/5">
+                        <p class="text-[9px] text-yellow-500 font-black italic">BACKUP: ${c.S}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            // HINTS
+            const hints = document.getElementById('roleHints');
+            const roles = ["JG", "MID", "EXP", "ROAM", "ADC"];
+            hints.innerHTML = filtered.length > 0 ? roles.map(r => `
+                <div class="p-3 border-l-2 border-cyan-500 bg-cyan-500/5">
+                    <p class="text-[9px] text-cyan-500 font-black uppercase">${r}_SYSTEM</p>
+                    <p class="text-xs font-bold">${[...new Set(filtered.map(f => f[r]))].join(' // ')}</p>
+                </div>
+            `).join('') : "<p class='text-[10px] text-red-500'>[SYSTEM_ERROR]: NO_MATCH_FOUND</p>";
+        }
+
+        function saveCustomComp() {
+            const name = document.getElementById('cName').value;
+            const jg = document.getElementById('cJG').value;
+            const mid = document.getElementById('cMID').value;
+            const exp = document.getElementById('cEXP').value;
+            const roam = document.getElementById('cROAM').value;
+            const adc = document.getElementById('cADC').value;
+            const s = document.getElementById('cSubs').value;
+
+            if(!name || !jg) return alert("Nombre y JG requeridos");
+
+            const n = { 
+                ID_Composicion: name, JG: jg, MID: mid, EXP: exp, ROAM: roam, ADC: adc, S: s,
+                Pool: `${name}, ${jg}, ${mid}, ${exp}, ${roam}, ${adc}, ${s}`.toLowerCase()
+            };
+            
+            comps.push(n);
+            localStorage.setItem('aura_comps', JSON.stringify(comps));
+            alert("DATA_INJECTED: ÉXITO");
+            location.reload();
+        }
+
+        function clearStorage() {
+            if(confirm("WIPE DATABASE? (Esto borrará tus comps guardadas)")) {
+                localStorage.removeItem('aura_comps');
+                location.reload();
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
